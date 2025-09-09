@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shades of color</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/3.0.1/modern-normalize.min.css" integrity="sha512-q6WgHqiHlKyOqslT/lgBgodhd03Wp4BEqKeW6nNtlOY4quzyG3VoQKFrieaCeSnuVseNKRGpGeDU3qPmabCANg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://colorjs.io/dist/color.global.js"></script>
+    <style>
+      .grid {
+        display: grid;
+        position: relative;
+        grid-template-columns: repeat(16, 1fr);
+      }
+
+      #gradient {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: none;
+      }
+
+      .panel {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 3rem 0;
+        text-align: center;
+      }
+
+      p {
+        user-select: none;
+      }
+
+      .contrast {
+        position: relative;
+      }
+
+      .contrast::after {
+        content: attr(contrast);
+        opacity: 0;
+        visibility: hidden;
+        display: inline-block;
+        position: absolute;
+        left: -0.5em;
+        transform: translateX(-100%);
+        padding: 0.1em 0.25em;
+        font-size: 0.75em;
+        background-color: white;
+        color: black;
+        border-radius: 999px;
+        box-shadow: 0px 2px 4px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .contrast::before {
+        content: "✓";
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.6em;
+        height: 1.6em;
+        position: absolute;
+        top: 50%;
+        right: -0.5rem;
+        transform: translateX(100%) translateY(-50%);
+        font-size: 0.65em;
+      }
+
+      .contrast.l2::before {
+        border: solid 1px currentColor;
+        border-radius: 999px;
+      }
+
+      .contrast.l3::before {
+        border: solid 1px currentColor;
+        border-radius: 999px;
+        font-weight: 900;
+      }
+
+      .contrast:hover::after {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .heading {
+        font-weight: 300;
+        font-size: 2.5em;
+      }
+
+      .hex {
+        font-size: 0.875em;
+        margin-bottom: 2em;
+      }
+
+      button {
+        padding: 0.25em 1em;
+        background-color: white;
+        color: black;
+        font-weight: bold;
+        border-radius: 999px;
+      }
+      input,
+      select {
+        background-color: white;
+        color: black;
+      }
+
+      #action {
+        background-color: black;
+        color: white;
+        padding: 1em;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 99;
+      }
+    </style>
+  </head>
+
+  <body>
+    <section id="action">
+      <div style="display: flex; gap: 1rem; align-items: center">
+        <input
+          type="color"
+          name=""
+          value="#ffffff"
+          id="colorChoice"
+          onchange="colorInput.value = this.value; changeItUp()"
+        />
+        <select name="scheme" id="schemeSelect" onchange="changeItUp()">
+          <option value="neutral">Neutral</option>
+          <option value="vibrant">Vibrant</option>
+          <option value="faded">Faded</option>
+          <option value="slate">Slate</option>
+          <option value="extraslate">Extra Slate</option>
+          <option value="raw">Raw</option>
+          <option value="bnw">BNW</option>
+          <option value="custom">Custom</option>
+        </select>
+        <div style="display: inline-block">
+          <label for="basechroma" id="basechromalabel">Base Chroma</label>
+          <input
+            type="range"
+            style="display: block; max-width: fit-content"
+            min="0"
+            max="131"
+            value="50"
+            id="basechroma"
+            oninput="baseChromaLabel.innerText = `Base Chroma: ${this.value}`; baseChromaSlider.value.innerHTML = this.value; changeItUp()"
+          />
+        </div>
+        <div style="display: inline-block">
+          <label for="chromafactor" id="chromafactorlabel">Factor</label>
+          <input
+            type="range"
+            style="display: block; max-width: fit-content"
+            min="0"
+            max="20"
+            step="0.1"
+            value="5"
+            id="chromafactor"
+            oninput="chromaFactorLabel.innerText = `Factor: ${this.value}`; chromaFactorSlider.value.innerHTML = this.value; changeItUp()"
+          />
+        </div>
+        <div style="display: inline-block">
+          <label for="chromaexp" id="chromaexplabel">Exp</label>
+          <input
+            type="range"
+            style="display: block; max-width: fit-content"
+            min="1"
+            step="0.01"
+            max="2.5"
+            value="1"
+            id="chromaexp"
+            oninput="chromaExpLabel.innerText = `Exp: ${this.value}`; chromaExpSlider.value.innerHTML = this.value; changeItUp()"
+          />
+        </div>
+      </div>
+      <div>
+        <button onclick="changeItUp('random')">Change it up!</button>
+        <button onclick="giveGradient()">Give Gradient</button>
+        <input
+          type="text"
+          style="min-width: 400px"
+          name="config"
+          id="configInput"
+          placeholder="config string"
+          onchange="changeItUp('input')"
+          oninput="changeItUp('input')"
+        />
+      </div>
+    </section>
+    <section style="position: relative">
+      <div id="gradient"></div>
+      <div class="grid" id="panels">
+        <div class="panel" id="panel-25">
+          <h2 class="heading">25</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-50">
+          <h2 class="heading">50</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-75">
+          <h2 class="heading">75</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-100">
+          <h2 class="heading">100</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-200">
+          <h2 class="heading">200</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-300">
+          <h2 class="heading">300</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-400">
+          <h2 class="heading">400</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-500">
+          <h2 class="heading">500</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-600">
+          <h2 class="heading">600</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-700">
+          <h2 class="heading">700</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-800">
+          <h2 class="heading">800</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-900">
+          <h2 class="heading">900</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-950">
+          <h2 class="heading">950</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-1000">
+          <h2 class="heading">1000</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-1050">
+          <h2 class="heading">1050</h2>
+          <h3 class="hex"></h3>
+        </div>
+        <div class="panel" id="panel-1100">
+          <h2 class="heading">1100</h2>
+          <h3 class="hex"></h3>
+        </div>
+      </div>
+    </section>
+
+    <script src="./colours.js"></script>
+  </body>
+</html>
