@@ -1,6 +1,6 @@
 # Shades of color
 
-An color shade generator side-project that hasn't been touched in years. It's not perfect... just a bit of fun :)
+A color shade generator side-project that hasn't been touched in years. It's not perfect... just a bit of fun :)
 
 ![Demonstration of the generator in use](DEMO.webp "Demonstration")
 
